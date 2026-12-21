@@ -1,0 +1,22 @@
+{
+  "name": "thu-loi-viet-trung-wedding",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test --test-isolation=none \"test/*.test.mjs\"",
+    "build": "node scripts/build.mjs",
+    "prestart": "npm run build",
+    "deploy": "npx vercel --prod"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19",
+    "esbuild": "0.28.1"
+  },
+  "dependencies": {
+    "canvas-confetti": "1.9.4"
+  }
+}

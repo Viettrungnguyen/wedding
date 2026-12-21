@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+client_secret*.json
+RSVP_*.xlsx
+~$*.xlsx
+node_modules/
+dist/
+.vercel/
+.wrangler/
+.dev.vars
+.dev.vars.*
+css/tailwind-compiled.css
+.build-cache/
+js/confetti.js

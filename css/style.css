@@ -1,0 +1,905 @@
+/* ==========================================================================
+   DELUXE WEDDING INVITATION - HIGH-IMPACT MOBILE & DESKTOP STYLES
+   Thu Lợi & Việt Trung
+   ========================================================================== */
+
+:root {
+  --primary: #80142B;
+  --gold: #D4AF37;
+  --cream-soft: #FAF5EE;
+  --charcoal: #1F1D1D;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-cursive: 'Alex Brush', cursive;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --shadow-gold-lg: 0 15px 35px -5px rgba(212, 175, 55, 0.35), 0 5px 15px rgba(128, 20, 43, 0.15);
+}
+
+.rsvp-honeypot { display: none; }
+.rsvp-status { font-size: 0.8rem; line-height: 1.6; }
+.rsvp-status:empty { display: none; }
+.rsvp-status[data-state="success"] { color: #166534; }
+.rsvp-status[data-state="error"] { color: #9f1239; }
+.rsvp-status[data-state="pending"] { color: #57534e; }
+#rsvp-form :disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-on-scroll { opacity: 1 !important; transform: none !important; }
+  #petals-canvas { display: none; }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--cream-soft);
+  color: var(--charcoal);
+  line-height: 1.65;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--cream-soft);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 10px;
+}
+
+/* Typography Helpers */
+.font-cursive { font-family: var(--font-cursive); }
+.font-serif { font-family: var(--font-serif); }
+
+/* Canvas Layer */
+#petals-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* ==========================================================================
+   1. 3D ENVELOPE OPENING OVERLAY (MOBILE TOUCH FIRST)
+   ========================================================================== */
+#envelope-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: radial-gradient(circle at 50% 40%, #460917 0%, #1c0208 85%, #0e0104 100%);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.6s ease;
+  overflow: hidden;
+  padding: 1.5rem 1rem;
+  will-change: opacity, visibility;
+}
+
+#envelope-overlay.opened {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+}
+
+/* Background floating golden bokeh for overlay */
+.overlay-bokeh {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  pointer-events: none;
+  opacity: 0.25;
+  will-change: transform;
+}
+
+.envelope-wrapper {
+  position: relative;
+  width: 320px;
+  height: 230px;
+  max-width: 92vw;
+  perspective: 1200px;
+  cursor: pointer;
+  z-index: 10;
+  touch-action: manipulation;
+}
+
+@media (min-width: 640px) {
+  .envelope-wrapper {
+    width: 400px;
+    height: 270px;
+  }
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #750f25;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6), 0 0 30px rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(247, 231, 169, 0.4);
+  transform-style: preserve-3d;
+}
+
+/* Flap top - Optimized for GPU 60fps */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 160px solid transparent;
+  border-right: 160px solid transparent;
+  border-top: 135px solid #8e1430;
+  transform-origin: top center;
+  transform: translate3d(0, 0, 0) rotateX(0deg);
+  transition: transform 0.65s cubic-bezier(0.33, 1, 0.68, 1);
+  z-index: 5;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (min-width: 640px) {
+  .envelope-flap {
+    border-left-width: 200px;
+    border-right-width: 200px;
+    border-top-width: 160px;
+  }
+}
+
+.envelope.is-opening .envelope-flap {
+  transform: translate3d(0, 0, 0) rotateX(180deg);
+  z-index: 1;
+}
+
+/* Envelope pockets (left, right, bottom) */
+.envelope-pocket-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 160px solid transparent;
+  border-right: 160px solid transparent;
+  border-bottom: 125px solid #630c1f;
+  z-index: 4;
+}
+
+@media (min-width: 640px) {
+  .envelope-pocket-bottom {
+    border-left-width: 200px;
+    border-right-width: 200px;
+    border-bottom-width: 150px;
+  }
+}
+
+.envelope-pocket-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-top: 115px solid transparent;
+  border-bottom: 115px solid transparent;
+  border-left: 160px solid #550a1a;
+  z-index: 3;
+}
+
+@media (min-width: 640px) {
+  .envelope-pocket-left {
+    border-top-width: 135px;
+    border-bottom-width: 135px;
+    border-left-width: 200px;
+  }
+}
+
+.envelope-pocket-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 115px solid transparent;
+  border-bottom: 115px solid transparent;
+  border-right: 160px solid #4f0918;
+  z-index: 3;
+}
+
+@media (min-width: 640px) {
+  .envelope-pocket-right {
+    border-top-width: 135px;
+    border-bottom-width: 135px;
+    border-right-width: 200px;
+  }
+}
+
+/* Deluxe Wax Seal */
+.wax-seal {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffd700 0%, #c5981b 45%, #7a5404 90%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.6), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.35s ease;
+  border: 2px solid rgba(255, 246, 204, 0.6);
+  animation: seal-pulse 2.8s infinite;
+  will-change: transform, opacity;
+  touch-action: manipulation;
+}
+
+@media (min-width: 640px) {
+  .wax-seal {
+    top: 115px;
+    width: 82px;
+    height: 82px;
+  }
+}
+
+@keyframes seal-pulse {
+  0%, 100% {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 0 0 rgba(212, 175, 55, 0.5);
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) scale(1.05);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 10px rgba(212, 175, 55, 0);
+  }
+}
+
+/* Fix stutter: Stop keyframe pulse immediately when opening */
+.envelope.is-opening .wax-seal {
+  animation: none !important;
+  transform: translate3d(-50%, -50%, 0) scale(1.3) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.wax-seal-inner {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px dashed rgba(70, 42, 5, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #462a05;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+/* Inner invitation card */
+.envelope-letter {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  background: #FFFDF9;
+  border-radius: 8px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  border: 1px solid #E5C378;
+  z-index: 2;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1) 0.15s;
+  will-change: transform;
+}
+
+.envelope.is-opening .envelope-letter {
+  transform: translate3d(0, -75px, 0) scale(1.02);
+}
+
+/* ==========================================================================
+   2. MUSIC VISUALIZER & FLOATING TOOLBAR
+   ========================================================================== */
+
+/* Equalizer Bars */
+.sound-wave-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+
+.sound-bar {
+  width: 3px;
+  background-color: var(--gold);
+  border-radius: 2px;
+  height: 4px;
+  transition: height 0.2s ease;
+}
+
+.sound-wave-bars.active .sound-bar:nth-child(1) { animation: sound-bounce 0.8s ease-in-out infinite; }
+.sound-wave-bars.active .sound-bar:nth-child(2) { animation: sound-bounce 0.6s ease-in-out infinite 0.2s; }
+.sound-wave-bars.active .sound-bar:nth-child(3) { animation: sound-bounce 0.9s ease-in-out infinite 0.4s; }
+.sound-wave-bars.active .sound-bar:nth-child(4) { animation: sound-bounce 0.7s ease-in-out infinite 0.1s; }
+
+@keyframes sound-bounce {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+
+/* Music vinyl button */
+.music-toggle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.music-toggle-btn.is-playing {
+  border-color: var(--primary);
+  box-shadow: 0 0 18px rgba(128, 20, 43, 0.35);
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+/* Mobile Bottom Navigation Bar */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: calc(0.9rem + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 2rem);
+  max-width: 450px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 36px;
+  padding: 0.45rem 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.14), 0 0 20px rgba(212, 175, 55, 0.15);
+  z-index: 80;
+}
+
+.nav-action-btn {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--charcoal);
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease;
+  border-radius: 14px;
+}
+
+.nav-action-btn span {
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.nav-action-btn:active {
+  transform: scale(0.9);
+}
+
+.nav-action-btn svg {
+  width: 20px;
+  height: 20px;
+  margin-bottom: 2px;
+  stroke: var(--primary);
+}
+
+/* Floating Heart Burst Button */
+.heart-burst-btn {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: white;
+  width: 46px;
+  height: 46px;
+  justify-self: center;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.45);
+  border: none;
+  cursor: pointer;
+  animation: heart-beat 1.9s infinite;
+  position: relative;
+  top: -6px;
+}
+
+.heart-burst-btn:active {
+  transform: scale(0.88);
+}
+
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.14); }
+  30% { transform: scale(1.04); }
+  45% { transform: scale(1.18); }
+}
+
+/* ==========================================================================
+   3. HERO BANNER & COUPLE INTRO
+   ========================================================================== */
+.hero-section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4.5rem 1.25rem 6.5rem;
+  background: radial-gradient(circle at 50% 25%, #FFFDF9 0%, #FAF4EB 60%, #F5ECDD 100%);
+  overflow: hidden;
+}
+
+.hero-frame-border {
+  position: relative;
+  width: 100%;
+  max-width: 490px;
+  padding: 2.4rem 1.4rem;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow: var(--shadow-gold-lg);
+}
+
+.hero-photo-wrapper {
+  position: relative;
+  width: 210px;
+  height: 280px;
+  margin: 1.4rem auto;
+  border-radius: 120px 120px 24px 24px;
+  overflow: hidden;
+  box-shadow: 0 16px 35px rgba(80, 8, 23, 0.2);
+  border: 4px solid #FFFDF9;
+  outline: 2px solid var(--gold);
+}
+
+.hero-photo-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.hero-photo-wrapper:hover img {
+  transform: scale(1.08);
+}
+
+/* Corner Decor SVGs */
+.corner-decor {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  pointer-events: none;
+  opacity: 0.75;
+}
+.corner-top-left { top: 10px; left: 10px; }
+.corner-top-right { top: 10px; right: 10px; transform: scaleX(-1); }
+
+/* ==========================================================================
+   4. COUNTDOWN TIMER
+   ========================================================================== */
+.countdown-box {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.2rem;
+}
+
+.countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 72px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+}
+
+.countdown-number {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.countdown-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: #78716C;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   5. BUTTONS & CARDS
+   ========================================================================== */
+.btn-luxury {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  border-radius: 30px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #80142B 0%, #4A0817 100%);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(80, 8, 23, 0.35);
+}
+
+.btn-primary:active {
+  transform: scale(0.95);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #D4AF37 0%, #997819 100%);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(153, 120, 25, 0.35);
+}
+
+.btn-gold:active {
+  transform: scale(0.95);
+}
+
+.event-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 2rem 1.4rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 14px 35px -5px rgba(0, 0, 0, 0.06);
+  text-align: center;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  transition: transform 0.3s ease;
+}
+
+.event-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #D4AF37, #80142B, #D4AF37);
+}
+
+/* ==========================================================================
+   6. PHOTO GALLERY & LIGHTBOX
+   ========================================================================== */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+}
+
+@media (min-width: 640px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.1rem;
+  }
+}
+
+.gallery-item {
+  position: relative;
+  aspect-ratio: 4/5;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+  cursor: pointer;
+  border: 2px solid #fff;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.gallery-item:active {
+  transform: scale(0.96);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.gallery-item:hover img {
+  transform: scale(1.08);
+}
+
+/* Lightbox Modal */
+#lightbox-modal {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(10, 4, 6, 0.94);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  padding: 1rem;
+}
+
+#lightbox-modal.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+#lightbox-img {
+  max-width: 95vw;
+  max-height: 85vh;
+  border-radius: 14px;
+  object-fit: contain;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+  animation: zoom-in 0.3s ease;
+}
+
+@keyframes zoom-in {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ==========================================================================
+   7. FORM INPUTS & GUESTBOOK
+   ========================================================================== */
+.form-input {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: #FFFDF9;
+  color: var(--charcoal);
+  font-family: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(128, 20, 43, 0.14);
+}
+
+/* ==========================================================================
+   8. BANKING MODAL & TOAST
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(14, 5, 8, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  padding: 1rem;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content {
+  background: #FFFDF9;
+  width: 100%;
+  max-width: 430px;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px;
+  padding: 2rem 1.4rem;
+  position: relative;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--gold);
+  text-align: center;
+  transform: translateY(25px);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay.active .modal-content {
+  transform: translateY(0);
+}
+
+#toast-notification {
+  position: fixed;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(-120px);
+  background: #18181B;
+  color: #fff;
+  padding: 0.8rem 1.5rem;
+  border-radius: 35px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  z-index: 1000000;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  max-width: 90vw;
+  text-align: center;
+}
+
+#toast-notification.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Floating Heart particles */
+@keyframes float-heart {
+  0% {
+    transform: translate(0, 0) scale(0.6) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--end-x, 0px), -200px) scale(1.35) rotate(var(--rot, 25deg));
+    opacity: 0;
+  }
+}
+
+.floating-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999999;
+  animation: float-heart 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+/* Scroll Reveal */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   DELUXE LOVE STORY CARDS (CHUYỆN TÌNH YÊU)
+   ========================================================================== */
+.love-story-card {
+  position: relative;
+  background: #FFFDF9;
+  border-radius: 28px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 30px -5px rgba(128, 20, 43, 0.07), 0 0 20px rgba(212, 175, 55, 0.08);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease;
+  margin-bottom: 1.5rem;
+}
+
+.love-story-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -8px rgba(128, 20, 43, 0.12), 0 0 25px rgba(212, 175, 55, 0.2);
+}
+
+.love-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #f7f1e9;
+}
+
+.love-card-image-wrapper img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.love-card-badge {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--primary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.love-card-content {
+  padding: 1.4rem 1.4rem 1.6rem;
+  text-align: left;
+}

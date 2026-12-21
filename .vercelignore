@@ -1,0 +1,13 @@
+.env
+.env.*
+client_secret*.json
+.dev.vars
+.dev.vars.*
+.build-cache/
+.vercel/
+.wrangler/
+node_modules/
+dist/
+test/
+css/tailwind-compiled.css
+js/confetti.js
