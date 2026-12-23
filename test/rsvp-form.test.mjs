@@ -18,7 +18,7 @@ function formFixture(fetchImpl) {
   const guests = control('2');
   const attendance = control('Có');
   const side = control('Nhà Gái');
-  const events = [control('Lễ Thành Hôn (10h30 ngày 17/01)')];
+  const events = [control('Lễ Thành Hôn (09:00 ngày 17/01)')];
   const label = { textContent: 'Gửi Xác Nhận Tham Dự' };
   const button = { ...control(), querySelector: () => label };
   const status = { textContent: '', dataset: {} };

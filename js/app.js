@@ -84,7 +84,7 @@ function initEnvelope() {
    2. COUNTDOWN TIMER
    ========================================================================== */
 function initCountdown() {
-  const targetDate = new Date('2027-01-17T10:30:00+07:00').getTime();
+  const targetDate = new Date('2027-01-17T09:00:00+07:00').getTime();
 
   const daysEl = document.getElementById('cd-days');
   const hoursEl = document.getElementById('cd-hours');
@@ -142,8 +142,8 @@ function initFloatingControls() {
       // Google Calendar Event Link
       const title = encodeURIComponent("Lễ Thành Hôn - Thu Lợi & Việt Trung");
       const details = encodeURIComponent("Hôn nhân là chuyện cả đời, yêu người vừa ý cưới người mình thương. Trân trọng kính mời!");
-      const location = encodeURIComponent("Chùa Hòa Ngãi, FWXG+MVV, Hòa Ngãi, Liêm Hà, Ninh Bình, Vietnam");
-      const dates = "20270117T033000Z/20270117T070000Z"; // 10:30–14:00 giờ Việt Nam
+      const location = encodeURIComponent("Xóm Chùa, Hòa Ngãi, Liêm Hà, Ninh Bình, Vietnam");
+      const dates = "20270117T020000Z/20270117T070000Z"; // 09:00–14:00 giờ Việt Nam
       const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
       window.open(gcalUrl, '_blank');
     });

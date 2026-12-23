@@ -11,7 +11,7 @@ const env = {
 const saved = init => Response.json({ ok: true, requestId: JSON.parse(init.body).row[1] });
 const payload = (overrides = {}) => ({ requestId: randomUUID(), name: 'Nguyễn Văn An',
   phone: '0901234567', side: 'Nhà Trai', attendance: 'Có', guests: '2',
-  events: ['Lễ Thành Hôn (10h30 ngày 17/01)'], message: 'Chúc hai bạn hạnh phúc ❤️', website: '', ...overrides });
+  events: ['Lễ Thành Hôn (09:00 ngày 17/01)'], message: 'Chúc hai bạn hạnh phúc ❤️', website: '', ...overrides });
 
 // Exercise the real HTTP handler with Node streams without binding a local port.
 async function invoke(handler, target, init = {}, chunks) {

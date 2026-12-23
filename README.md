@@ -21,8 +21,8 @@ Trang web thiệp cưới online cao cấp (Luxury Digital Wedding Invitation), 
 5. **Lịch tháng 1/2027**
    - Lịch làm nổi bật ngày cưới **Chủ nhật, 17/01/2027**, tức ngày 10 tháng Chạp năm Bính Ngọ.
 6. **Chi Tiết Các Sự Kiện**:
-   - Nhà gái tại Đình Triệu Xá, Phủ Lý, Ninh Bình.
-   - Lễ Thành Hôn lúc 10h30 ngày 17/01/2027 tại Chùa Hòa Ngãi, Liêm Hà, Ninh Bình.
+   - Tư gia nhà gái ở Thôn Triệu Xá, TDP 8 Liêm Tuyền, Ninh Bình.
+   - Lễ Thành Hôn lúc 09:00 ngày 17/01/2027 tại tư gia nhà trai ở Xóm Chùa, Hòa Ngãi, Liêm Hà, Ninh Bình.
    - Nút 1-chạm mở đúng tọa độ **Google Maps** và **Thêm vào Google Calendar**.
 7. **Album Ảnh Cưới & Fullscreen Lightbox**:
    - Lưới ảnh cưới tỷ lệ chuẩn điện thoại, chạm mở toàn màn hình, hỗ trợ vuốt cảm ứng (Swipe) để chuyển ảnh trên mobile.
